@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spruchreif — KI Bildgenerator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wood: #C8956C;
+  --wood-dark: #8B5E3C;
+  --wood-light: #F5E6D8;
+  --bg: #FAFAF8;
+  --bg2: #F2EDE8;
+  --text: #1E1612;
+  --text2: #7A6A5E;
+  --border: #E0D5CC;
+  --green: #4A7C59;
+  --red: #B5372A;
+  --gold: #C8956C;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* HEADER */
+header {
+  background: var(--text);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(200,149,108,0.3);
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--wood), var(--wood-dark));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+.logo-tag {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-left: auto;
+  font-weight: 300;
+}
+
+/* MAIN */
+.main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+}
+
+/* STEP INDICATOR */
+.steps-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 36px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.step-item {
+  flex: 1;
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-right: 1px solid var(--border);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.step-item:last-child { border-right: none; }
+.step-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.step-item.active { color: var(--wood-dark); background: var(--wood-light); }
+.step-item.active .step-num { border-color: var(--wood); background: var(--wood); color: #fff; }
+.step-item.done { color: var(--green); }
+.step-item.done .step-num { border-color: var(--green); background: var(--green); color: #fff; }
+
+/* CARDS */
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 18px;
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.05); }
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title::before {
+  content: '';
+  width: 3px; height: 18px;
+  background: linear-gradient(to bottom, var(--wood), var(--wood-dark));
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.card-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 16px;
+  padding-left: 13px;
+  line-height: 1.6;
+}
+.card-sub a { color: var(--wood-dark); }
+
+/* INPUTS */
+.field-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+input[type=password],
+textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input[type=password]:focus,
+textarea:focus {
+  border-color: var(--wood);
+  box-shadow: 0 0 0 3px rgba(200,149,108,0.1);
+}
+textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.65;
+}
+.input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.input-row input { flex: 1; }
+
+/* STATUS BADGE */
+.status-badge {
+  font-size: 11px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.status-badge.ok { background: rgba(74,124,89,.12); color: var(--green); }
+.status-badge.idle { background: var(--bg2); color: var(--text2); }
+.status-badge.err { background: rgba(181,55,42,.1); color: var(--red); }
+
+/* CONNECT BUTTON */
+.btn-connect {
+  padding: 10px 20px;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s;
+  white-space: nowrap;
+  margin-top: 10px;
+}
+.btn-connect:hover { background: var(--wood-dark); }
+
+/* UPLOAD */
+label.upload-zone {
+  display: block;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 42px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg);
+  transition: all 0.2s;
+}
+label.upload-zone:hover {
+  border-color: var(--wood);
+  background: var(--wood-light);
+}
+#fileInput { display: none; }
+.up-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.7; }
+.up-title { font-size: 14px; font-weight: 500; color: var(--text2); margin-bottom: 4px; }
+.up-hint { font-size: 11px; color: #bbb; }
+
+/* PREVIEW */
+.preview-box {
+  display: none;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: var(--bg2);
+  border-radius: 10px;
+  margin-top: 14px;
+}
+.preview-box img {
+  width: 88px; height: 88px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  border: 1px solid var(--border);
+}
+.preview-info { flex: 1; }
+.preview-name { font-size: 13px; font-weight: 500; }
+.preview-size { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.btn-change {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 14px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: 'Jost', sans-serif;
+  transition: background 0.15s;
+}
+.btn-change:hover { background: var(--bg2); }
+
+/* ANALYSIS BOX */
+.analysis-box {
+  display: none;
+  background: rgba(74,124,89,.06);
+  border: 1px solid rgba(74,124,89,.2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.analysis-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.a-row { display: flex; gap: 10px; margin-bottom: 5px; }
+.a-label {
+  font-size: 11px;
+  color: var(--text2);
+  min-width: 100px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+.a-val { font-size: 11px; color: var(--text); line-height: 1.55; }
+
+/* SCENE CARD */
+.scene-card { display: none; }
+
+/* GENERATE BUTTON */
+.btn-generate {
+  width: 100%;
+  padding: 18px;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.btn-generate:hover:not(:disabled) {
+  background: var(--wood-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* PROGRESS */
+.progress-section { display: none; margin-top: 20px; }
+.prog-bg {
+  height: 5px;
+  background: var(--bg2);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--wood), var(--wood-dark));
+  border-radius: 10px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+.prog-steps {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.ps {
+  flex: 1;
+  padding: 6px 4px;
+  border-radius: 6px;
+  font-size: 9px;
+  text-align: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg2);
+  color: var(--text2);
+  transition: all 0.3s;
+  line-height: 1.4;
+}
+.ps.active { background: var(--wood-light); color: var(--wood-dark); }
+.ps.done { background: rgba(74,124,89,.12); color: var(--green); }
+.ps.err { background: rgba(181,55,42,.08); color: var(--red); }
+.prog-status {
+  font-size: 12px;
+  color: var(--text2);
+  text-align: center;
+  font-style: italic;
+  min-height: 18px;
+}
+
+/* RESULTS */
+.results-section { display: none; margin-top: 28px; }
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.r-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.r-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.r-img-wrap {
+  aspect-ratio: 1;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.r-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.r-placeholder {
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.spinner {
+  width: 28px; height: 28px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--wood);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.r-num { font-size: 11px; color: var(--text2); font-weight: 500; }
+.r-foot {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.r-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.r-sub { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.btn-dl {
+  padding: 6px 13px;
+  background: var(--text);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  font-family: 'Jost', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  font-weight: 500;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.btn-dl:hover { background: var(--wood-dark); }
+.btn-dl.off { opacity: 0.3; pointer-events: none; }
+.r-err {
+  font-size: 10px;
+  color: var(--red);
+  padding: 6px 12px;
+  background: rgba(181,55,42,.06);
+  border-top: 1px solid rgba(181,55,42,.12);
+  text-align: center;
+}
+
+.btn-all {
+  width: 100%;
+  padding: 14px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Jost', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: background 0.2s;
+  letter-spacing: 0.03em;
+}
+.btn-all:hover { background: #3a6347; }
+.cost-note { font-size: 11px; color: var(--text2); text-align: center; margin-top: 8px; }
+
+/* HERO SHOT BADGE */
+.hero-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: var(--green);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.r-img-wrap { position: relative; }
+
+@media (max-width: 600px) {
+  .results-grid { grid-template-columns: repeat(2, 1fr); }
+  .prog-steps { display: none; }
+  .steps-bar { display: none; }
+  .main { padding: 20px 16px 60px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">&#129395;</div>
+  <div class="logo-name">Spruchreif</div>
+  <div class="logo-tag">KI-Produktbilder</div>
+</header>
+
+<div class="main">
+
+  <!-- STEPS BAR -->
+  <div class="steps-bar">
+    <div class="step-item active" id="step1">
+      <div class="step-num">1</div>API Key
+    </div>
+    <div class="step-item" id="step2">
+      <div class="step-num">2</div>Produkt
+    </div>
+    <div class="step-item" id="step3">
+      <div class="step-num">3</div>Szene
+    </div>
+    <div class="step-item" id="step4">
+      <div class="step-num">4</div>Generieren
+    </div>
+  </div>
+
+  <!-- API KEY -->
+  <div class="card">
+    <div class="card-title">OpenAI API Key</div>
+    <div class="card-sub">
+      Einmalig eingeben — bleibt nur in diesem Tab. 
+      Key unter <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com/api-keys</a>
+    </div>
+    <div class="input-row">
+      <input type="password" id="apiKey" placeholder="sk-proj-...">
+      <span class="status-badge idle" id="apiStatus">Nicht verbunden</span>
+    </div>
+    <button class="btn-connect" onclick="checkKey()">Verbinden</button>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="card">
+    <div class="card-title">Produktfoto hochladen</div>
+    <div class="card-sub">
+      Lade das Rohbild hoch (Hero Shot auf weißem Hintergrund). 
+      Die KI erkennt automatisch Produkt, Gravur und alle Details.
+    </div>
+    <label class="upload-zone" for="fileInput">
+      <div class="up-icon">&#128247;</div>
+      <div class="up-title">Klicken zum Auswählen oder Bild ablegen</div>
+      <div class="up-hint">JPG oder PNG — weißer Hintergrund empfohlen</div>
+    </label>
+    <input type="file" id="fileInput" accept="image/*">
+    <div class="preview-box" id="previewBox">
+      <img id="previewImg" src="" alt="">
+      <div class="preview-info">
+        <div class="preview-name" id="previewName"></div>
+        <div class="preview-size" id="previewSize"></div>
+      </div>
+      <button class="btn-change" onclick="resetFile()">Anderes Bild</button>
+    </div>
+    <div class="analysis-box" id="analysisBox">
+      <div class="analysis-title">&#10003; Produkt erkannt</div>
+      <div class="a-row">
+        <div class="a-label">Produkt</div>
+        <div class="a-val" id="aProduct">-</div>
+      </div>
+      <div class="a-row">
+        <div class="a-label">Gravurtext</div>
+        <div class="a-val" id="aText">-</div>
+      </div>
+      <div class="a-row">
+        <div class="a-label">Motiv</div>
+        <div class="a-val" id="aMotif">-</div>
+      </div>
+      <div class="a-row">
+        <div class="a-label">Kontext</div>
+        <div class="a-val" id="aEmotion">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE DESCRIPTION -->
+  <div class="card scene-card" id="sceneCard">
+    <div class="card-title">Szene beschreiben</div>
+    <div class="card-sub">
+      Beschreibe welche emotionale Szene im Hintergrund erscheinen soll. 
+      Je detaillierter, desto besser das Ergebnis.<br>
+      <strong>Beispiel:</strong> "Herbstlicher Nadelwald, Lagerfeuer, Bergpanorama, warmes Abendlicht, Abenteuer-Stimmung, Wanderstiefel als Prop"
+    </div>
+    <label class="field-label" for="sceneInput">Szenenbeschreibung *</label>
+    <textarea id="sceneInput"
+      placeholder="Beschreibe die Szene, den Hintergrund, die Atmosphäre und passende Props..."
+      oninput="updateBtn()"></textarea>
+  </div>
+
+  <!-- GENERATE BUTTON -->
+  <button class="btn-generate" id="genBtn" onclick="startGen()" disabled>
+    <span>&#129395;</span>
+    5 Produktfotos generieren
+  </button>
+
+  <!-- PROGRESS -->
+  <div class="progress-section" id="progressSection">
+    <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-steps" id="progSteps"></div>
+    <div class="prog-status" id="progStatus"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-section" id="resultsSection">
+    <div class="card">
+      <div class="card-title">Fertige Produktfotos</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;padding-left:13px">
+        Jeden Download einzeln anklicken oder alle auf einmal herunterladen.
+      </div>
+      <div class="results-grid" id="resultsGrid"></div>
+      <button class="btn-all" id="btnAll" style="display:none" onclick="dlAll()">
+        Alle Fotos herunterladen
+      </button>
+      <div class="cost-note" id="costNote"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var FOTOS = [
+  {n:'Hero Shot',    s:'Originalbild \u00b7 gratis \u00b7 100% exakt'},
+  {n:'Lifestyle',    s:'Holztisch \u00b7 Deine Szene'},
+  {n:'Overhead',     s:'Vogelperspektive \u00b7 Geschenk-Stimmung'},
+  {n:'Close-Up',     s:'Nahaufnahme \u00b7 Gravurdetail'},
+  {n:'Geschenkmoment', s:'H\u00e4nde \u00b7 Emotionaler Moment'}
+];
+
+var apiKey = '';
+var uploadedB64 = null;
+var uploadedBlob = null;
+var productInfo = null;
+var results = [];
+
+// ── STEP INDICATOR ──────────────────────────
+function setStep(n) {
+  for (var i = 1; i <= 4; i++) {
+    var el = document.getElementById('step'+i);
+    if (i < n) { el.className = 'step-item done'; el.querySelector('.step-num').textContent = '✓'; }
+    else if (i === n) el.className = 'step-item active';
+    else el.className = 'step-item';
+  }
+}
+
+// ── API KEY ──────────────────────────────────
+function checkKey() {
+  apiKey = document.getElementById('apiKey').value.trim();
+  var s = document.getElementById('apiStatus');
+  if (apiKey.length > 15) {
+    s.textContent = 'Verbunden';
+    s.className = 'status-badge ok';
+    setStep(2);
+  } else if (apiKey.length > 3) {
+    s.textContent = 'Zu kurz?';
+    s.className = 'status-badge err';
+  } else {
+    s.textContent = 'Nicht verbunden';
+    s.className = 'status-badge idle';
+  }
+  updateBtn();
+}
+document.getElementById('apiKey').addEventListener('input', checkKey);
+document.getElementById('apiKey').addEventListener('change', checkKey);
+document.getElementById('apiKey').addEventListener('paste', function(){ setTimeout(checkKey, 150); });
+
+// ── FILE UPLOAD ───────────────────────────────
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var url = URL.createObjectURL(file);
+  document.getElementById('previewImg').src = url;
+  document.getElementById('previewName').textContent = file.name;
+  document.getElementById('previewSize').textContent = (file.size/1024).toFixed(0)+' KB';
+  document.getElementById('previewBox').style.display = 'flex';
+  document.getElementById('analysisBox').style.display = 'none';
+  document.getElementById('sceneCard').style.display = 'none';
+  productInfo = null;
+
+  var img = new Image();
+  img.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = 1024; c.height = 1024;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0,0,1024,1024);
+    var scale = Math.min(1024/img.width, 1024/img.height);
+    var w = img.width*scale, h = img.height*scale;
+    ctx.drawImage(img, (1024-w)/2, (1024-h)/2, w, h);
+    uploadedB64 = c.toDataURL('image/png').split(',')[1];
+    c.toBlob(function(b){ uploadedBlob = b; }, 'image/png', 1.0);
+    updateBtn();
+    if (apiKey.length > 15) doAnalyze();
+  };
+  img.src = url;
+});
+
+function resetFile() {
+  uploadedB64 = null; uploadedBlob = null; productInfo = null;
+  document.getElementById('fileInput').value = '';
+  document.getElementById('previewBox').style.display = 'none';
+  document.getElementById('analysisBox').style.display = 'none';
+  document.getElementById('sceneCard').style.display = 'none';
+  updateBtn();
+}
+
+function updateBtn() {
+  var scene = document.getElementById('sceneInput') ?
+    document.getElementById('sceneInput').value.trim() : '';
+  document.getElementById('genBtn').disabled =
+    !(apiKey.length > 15 && uploadedBlob && productInfo && scene.length > 5);
+}
+
+// ── ANALYSIS ──────────────────────────────────
+async function doAnalyze() {
+  var ab = document.getElementById('analysisBox');
+  ab.style.display = 'block';
+  document.getElementById('aProduct').textContent = 'Analysiere…';
+  document.getElementById('aText').textContent = '…';
+  document.getElementById('aMotif').textContent = '…';
+  document.getElementById('aEmotion').textContent = '…';
+
+  try {
+    var res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {'Authorization':'Bearer '+apiKey, 'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        max_tokens: 600,
+        messages: [{
+          role: 'user',
+          content: [
+            {type:'image_url', image_url:{url:'data:image/png;base64,'+uploadedB64, detail:'high'}},
+            {type:'text', text:'Analyze this Spruchreif GmbH wooden product. Return ONLY valid JSON (no markdown): {"product_name":"German name","all_components":"every visible component comma-separated","physical_description":"exact shape dimensions material all parts","engraving_text":"EXACT text preserving all umlauts and capitals","engraving_motif":"all illustrated elements burned into wood in detail","special_features":"knife slot spring cutout handle etc","emotional_context":"occasion and emotion"}'}
+          ]
+        }]
+      })
+    });
+    var data = await res.json();
+    var txt = data.choices[0].message.content.trim().replace(/```json|```/g,'');
+    productInfo = JSON.parse(txt.match(/\{[\s\S]*\}/)[0]);
+    document.getElementById('aProduct').textContent = productInfo.product_name || '-';
+    document.getElementById('aText').textContent = (productInfo.engraving_text||'-').replace(/\|/g,' / ');
+    document.getElementById('aMotif').textContent = productInfo.engraving_motif || '-';
+    document.getElementById('aEmotion').textContent = productInfo.emotional_context || '-';
+    document.getElementById('sceneCard').style.display = 'block';
+    setStep(3);
+    updateBtn();
+  } catch(err) {
+    document.getElementById('aProduct').textContent = 'Fehler: '+err.message.slice(0,50);
+    productInfo = {product_name:'Holzprodukt',all_components:'wooden product',
+      physical_description:'wooden item',engraving_text:'',engraving_motif:'',
+      special_features:'',emotional_context:'gift'};
+    document.getElementById('sceneCard').style.display = 'block';
+    updateBtn();
+  }
+}
+
+// ── BADGE DRAWING ─────────────────────────────
+function drawGiftIcon(ctx, cx, cy, r) {
+  var s = r * 0.38;
+  ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx-s, cy-s*0.3, s*2, s*1.4);
+  ctx.strokeRect(cx-s, cy-s*0.75, s*2, s*0.45);
+  ctx.beginPath(); ctx.moveTo(cx, cy-s*0.75); ctx.lineTo(cx, cy+s*1.1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-s, cy-s*0.53); ctx.lineTo(cx+s, cy-s*0.53); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy-s*0.75);
+  ctx.bezierCurveTo(cx-s*0.7, cy-s*1.3, cx-s*1.1, cy-s*0.6, cx, cy-s*0.75); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy-s*0.75);
+  ctx.bezierCurveTo(cx+s*0.7, cy-s*1.3, cx+s*1.1, cy-s*0.6, cx, cy-s*0.75); ctx.stroke();
+}
+
+function drawDeIcon(ctx, cx, cy, r) {
+  var s = r * 0.42;
+  ctx.strokeStyle = 'white'; ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  var pts = [[0.1,-1],[0.45,-0.95],[0.6,-0.75],[0.55,-0.55],[0.75,-0.45],[0.8,-0.2],
+             [0.65,0.05],[0.7,0.3],[0.5,0.55],[0.3,0.65],[0.15,0.5],[-0.1,0.7],
+             [-0.3,0.6],[-0.45,0.35],[-0.6,0.2],[-0.7,-0.1],[-0.5,-0.3],
+             [-0.55,-0.55],[-0.35,-0.7],[-0.2,-0.9],[0.1,-1]];
+  ctx.moveTo(cx+pts[0][0]*s, cy+pts[0][1]*s);
+  for (var i=1;i<pts.length;i++) ctx.lineTo(cx+pts[i][0]*s, cy+pts[i][1]*s);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawBadges(dataUrl) {
+  return new Promise(function(resolve) {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      c.width = 1024; c.height = 1024;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 1024, 1024);
+      ctx.save();
+      ctx.globalAlpha = 0.40;
+      var badges = [{cx:330, l1:'PERFEKTES', l2:'GESCHENK', type:'gift'},
+                    {cx:694, l1:'GESTALTET UND', l2:'VEREDELT IN DE', type:'de'}];
+      var cy = 900, r = 30;
+      badges.forEach(function(b) {
+        ctx.beginPath(); ctx.arc(b.cx, cy, r, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (b.type === 'gift') drawGiftIcon(ctx, b.cx, cy, r);
+        else drawDeIcon(ctx, b.cx, cy, r);
+        ctx.fillStyle = 'white'; ctx.font = 'bold 9px Jost,Arial'; ctx.textAlign = 'center';
+        ctx.fillText(b.l1, b.cx, cy+r+13);
+        ctx.fillText(b.l2, b.cx, cy+r+24);
+      });
+      ctx.restore();
+      resolve(c.toDataURL('image/png'));
+    };
+    img.src = dataUrl;
+  });
+}
+
+// ── PROMPTS ───────────────────────────────────
+function getPrompt(idx) {
+  var p = productInfo;
+  var scene = document.getElementById('sceneInput').value.trim();
+  var txt = p.engraving_text || '';
+  var comps = p.all_components || 'wooden product';
+  var motif = p.engraving_motif || '';
+  var special = p.special_features || '';
+
+  var SCENE = 'Hintergrund und Atmosphäre EXAKT nach dieser Beschreibung: "' + scene +
+    '". Passe Props, Licht, Farben und Stimmung präzise an diese Beschreibung an.';
+
+  var RULES =
+    ' PFLICHTREGELN: ' +
+    '(1) Produkt exakt wie auf Referenzfoto — gleiche Form, Komponenten: ' + comps +
+    (special ? ', Details: ' + special : '') + '. Nichts hinzufügen oder ändern. ' +
+    '(2) Gravurtext EXAKT: "' + txt + '" — jeden Buchstaben, jeden Umlaut, jede Zeile. ' +
+    (motif ? '(3) Gravurmotiv vorhanden: ' + motif + '. ' : '') +
+    '(4) Keine Beschriftungen/Logos auf Props oder Hintergrundobjekten. ' +
+    '(5) Warme goldene Farbtemperatur. Photorealistisch — kein CGI. ' +
+    '(6) Produkt ist der Held — Props unterstützen, konkurrieren nicht.';
+
+  var base = 'Das Referenzbild zeigt das exakte Produkt. ' +
+    'Dieses Produkt unverändert übernehmen — nur Hintergrund und Szene ergänzen. ';
+
+  if (idx === 1) return base +
+    'Produkt auf dunklem Eichentisch, Nahperspektive. ' + SCENE +
+    ' Produkt scharf vorne, f/2.8 Bokeh Hintergrund. Canon EOS R5 35mm.' + RULES;
+
+  if (idx === 2) return base +
+    'Overhead 45-Grad-Perspektive von oben auf dunklem Tisch. ' + SCENE +
+    ' Produkt in offener Kraftpapier-Geschenkbox. Kerzenlicht. Canon EOS R5 50mm.' + RULES;
+
+  if (idx === 3) return base +
+    'Moderates Close-Up — komplettes Produkt füllt 55% des Bildes, Platz am Rand. ' + SCENE +
+    ' Streifendes Seitenlicht zeigt Gravurtiefe als 3D-Effekt. Canon 100mm f/8.' + RULES;
+
+  if (idx === 4) return base +
+    'Nur Hände sichtbar — kein Gesicht, kein Körper. ' +
+    'Ein Paar überreicht Produkt von oben, anderes empfängt. ' +
+    'Europäische Hautfarbe, keine Ringe. ' + SCENE +
+    ' Warmer Bokeh-Hintergrund. Canon 5D 85mm f/1.8.' + RULES;
+
+  return base + SCENE + RULES;
+}
+
+// ── API CALL ──────────────────────────────────
+async function callEdits(prompt) {
+  var fd = new FormData();
+  fd.append('image[]', uploadedBlob, 'product.png');
+  fd.append('prompt', prompt);
+  fd.append('model', 'gpt-image-1');
+  fd.append('n', '1');
+  fd.append('size', '1024x1024');
+  fd.append('quality', 'high');
+  var res = await fetch('https://api.openai.com/v1/images/edits', {
+    method: 'POST',
+    headers: {'Authorization':'Bearer '+apiKey},
+    body: fd
+  });
+  if (!res.ok) {
+    var e = await res.json().catch(function(){return {};});
+    throw new Error(e.error ? e.error.message : 'Fehler '+res.status);
+  }
+  var d = await res.json();
+  return 'data:image/png;base64,'+d.data[0].b64_json;
+}
+
+// ── GENERATION ────────────────────────────────
+async function startGen() {
+  setStep(4);
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('progressSection').style.display = 'block';
+  document.getElementById('resultsSection').style.display = 'block';
+  document.getElementById('btnAll').style.display = 'none';
+  results = new Array(5).fill(null);
+
+  // Build progress steps
+  document.getElementById('progSteps').innerHTML =
+    ['Analyse'].concat(FOTOS.map(function(f){return f.n;})).map(function(s,i){
+      return '<div class="ps" id="ps'+i+'">'+s+'</div>';
+    }).join('');
+
+  // Build result cards
+  document.getElementById('resultsGrid').innerHTML =
+    FOTOS.map(function(f,i){
+      return '<div class="r-card">'+
+        '<div class="r-img-wrap">'+
+        (i===0 ? '<div class="hero-badge">Original</div>' : '')+
+        '<div class="r-placeholder" id="rph'+i+'">'+
+        '<div class="spinner" id="rsp'+i+'"></div>'+
+        '<div class="r-num" id="rpn'+i+'">'+(i+1)+'/5</div>'+
+        '</div>'+
+        '<img style="display:none" id="rimg'+i+'" src="" alt="'+f.n+'">'+
+        '</div>'+
+        '<div class="r-foot">'+
+        '<div><div class="r-label">'+f.n+'</div><div class="r-sub">'+f.s+'</div></div>'+
+        '<a class="btn-dl off" id="rdl'+i+'" href="#" download="spruchreif_'+(i+1)+'_'+
+        f.n.toLowerCase().replace(/\s+/g,'_')+'.png">&#8595; Download</a>'+
+        '</div>'+
+        '<div id="rerr'+i+'" style="display:none" class="r-err"></div>'+
+        '</div>';
+    }).join('');
+
+  document.getElementById('ps0').className = 'ps done';
+  var done = 0;
+
+  for (var i = 0; i < 5; i++) {
+    document.getElementById('ps'+(i+1)).className = 'ps active';
+    document.getElementById('rsp'+i).style.display = 'block';
+    document.getElementById('rpn'+i).textContent = 'Lädt…';
+    document.getElementById('progStatus').textContent =
+      'Generiere '+(i+1)+'/5: '+FOTOS[i].n+'…';
+    document.getElementById('progFill').style.width = (13+(i+1)/5*87)+'%';
+
+    try {
+      var url;
+      if (i === 0) {
+        url = 'data:image/png;base64,'+uploadedB64;
+      } else {
+        url = await callEdits(getPrompt(i));
+        if (i === 3) url = await drawBadges(url);
+      }
+      results[i] = url;
+      document.getElementById('rph'+i).style.display = 'none';
+      var imgEl = document.getElementById('rimg'+i);
+      imgEl.src = url; imgEl.style.display = 'block';
+      var dl = document.getElementById('rdl'+i);
+      dl.href = url; dl.className = 'btn-dl';
+      document.getElementById('ps'+(i+1)).className = 'ps done';
+      done++;
+    } catch(err) {
+      document.getElementById('rsp'+i).style.display = 'none';
+      document.getElementById('rpn'+i).textContent = '✗';
+      document.getElementById('rerr'+i).style.display = 'block';
+      document.getElementById('rerr'+i).textContent = err.message.slice(0,100);
+      document.getElementById('ps'+(i+1)).className = 'ps err';
+    }
+  }
+
+  document.getElementById('progFill').style.width = '100%';
+  document.getElementById('progStatus').textContent = 'Fertig: '+done+'/5 Fotos bereit';
+  document.getElementById('genBtn').disabled = false;
+  if (done > 0) {
+    document.getElementById('btnAll').style.display = 'block';
+    document.getElementById('costNote').textContent =
+      'Kosten ca. $'+(done*0.17).toFixed(2)+' (Hero Shot gratis · gpt-image-1 high)';
+  }
+}
+
+function dlAll() {
+  results.forEach(function(url,i) {
+    if (!url) return;
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'spruchreif_'+(i+1)+'_'+FOTOS[i].n.toLowerCase().replace(/\s+/g,'_')+'.png';
+    a.target = '_blank';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+}
+
+// Drag and drop
+var zone = document.querySelector('label.upload-zone');
+zone.addEventListener('dragover', function(e){e.preventDefault();zone.style.borderColor='var(--wood)';});
+zone.addEventListener('dragleave', function(){zone.style.borderColor='';});
+zone.addEventListener('drop', function(e) {
+  e.preventDefault(); zone.style.borderColor='';
+  var file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    var dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+    document.getElementById('fileInput').dispatchEvent(new Event('change'));
+  }
+});
+</script>
+</body>
+</html>
